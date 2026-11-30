@@ -11,8 +11,9 @@ Usage:
       --end 2026-10-02 --provider gcs --sat n21 --download /path/to/dir
 
 Requires: requests, s3fs (aws), gcsfs (gcs), or adlfs (azure) for cloud access.
-    For refining passes (NASA granules are 6 minutes vs. NOAA's 85 seconds, so some NOAA granules will be outside bounds),
-    requires h5py, shapely, antimeridian.
+    For refining passes (NASA granules are 6 minutes vs. NOAA's 85 seconds,
+      so some NOAA granules will be outside bounds),
+      also requires h5py, shapely, antimeridian.
 """
 
 from __future__ import annotations
@@ -800,19 +801,48 @@ def noaa_cmr_search(
     return sat_groups
 
 
+def expand_product_options(products: list[str]) -> list[str]:
+    """Expand special product options (all, all iband, all mband) to individual products.
+
+    Args:
+        products: List of product names, may include special options
+
+    Returns:
+        Expanded list of individual product names
+    """
+    iband_products = [p for p in PRODUCT_PATHS if p.startswith("I")]
+    mband_products = [p for p in PRODUCT_PATHS if p.startswith("M")]
+
+    expanded = []
+    for product in products:
+        if product == "ALL":
+            expanded.extend(list(PRODUCT_PATHS.keys()))
+        elif product == "ALL_IBAND":
+            expanded.extend(iband_products)
+        elif product == "ALL_MBAND":
+            expanded.extend(mband_products)
+        else:
+            expanded.append(product)
+
+    return expanded
+
+
 def main() -> None:
     """CLI entry point: parse arguments and call noaa_cmr_search()."""
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
+
+    valid_products = list(PRODUCT_PATHS.keys()) + ["ALL", "ALL_IBAND", "ALL_MBAND"]
+
     parser.add_argument(
         "--products",
         nargs="+",
         type=str.upper,
-        choices=list(PRODUCT_PATHS),
+        choices=valid_products,
         default=["I4"],
         metavar="PRODUCT",
-        help=f"One or more of: {', '.join(PRODUCT_PATHS)} (default: %(default)s)",
+        help=f"One or more of: {', '.join(PRODUCT_PATHS)}, or ALL, ALL_IBAND, ALL_MBAND (default: %(default)s)",
     )
     parser.add_argument(
         "--bbox",
@@ -859,12 +889,14 @@ def main() -> None:
     )
     args = parser.parse_args()
 
+    products = expand_product_options(args.products)
+
     # Call the main search function
     results = noaa_cmr_search(
         bbox=tuple(args.bbox),
         start=args.start,
         end=args.end,
-        products=args.products,
+        products=products,
         satellites=args.sat,
         provider=args.provider,
         pad_seconds=args.pad,

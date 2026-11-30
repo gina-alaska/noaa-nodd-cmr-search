@@ -30,13 +30,14 @@ Usage:
       --end 2026-10-02 --provider gcs --sat n21 --download /path/to/dir
 
 Requires: requests, s3fs (aws), gcsfs (gcs), or adlfs (azure) for cloud access.
-    For refining passes (NASA granules are 6 minutes vs. NOAA's 85 seconds, so some NOAA granules will be outside bounds),
-    requires h5py, shapely, antimeridian.
+    For refining passes (NASA granules are 6 minutes vs. NOAA's 85 seconds,
+      so some NOAA granules will be outside bounds),
+      also requires h5py, shapely, antimeridian.
 
 options:
   -h, --help            show this help message and exit
   --products PRODUCT [PRODUCT ...]
-                        One or more of: I1, I2, I3, I4, I5, M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, M14, M15, M16, DNB (default: ['I4'])
+                        One or more of: I1, I2, I3, I4, I5, M1, M2, M3, M4, M5, M6, M7, M8, M9, M10, M11, M12, M13, M14, M15, M16, DNB, or ALL, ALL_IBAND, ALL_MBAND (default: ['I4'])
   --bbox W S E N        west south east north, degrees (W > E means crossing 180)
   --start START         UTC, e.g. 2026-10-01T00:00
   --end END             UTC, e.g. 2026-10-02T00:00
