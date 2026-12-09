@@ -328,6 +328,8 @@ def find_noaa_keys(
         log.debug(f"Found {len(listing)} files on {day}")
 
         for k in listing:
+            if not k.endswith(".h5"):
+                continue
             t = noaa_times(k)
             if not t:
                 continue
